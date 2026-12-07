@@ -115,8 +115,9 @@ export default function Gallery({ onAccentChange }: GalleryProps) {
   // progressTick invalidates the memo when new paints land; the ref itself is
   // stable, so it must ride the dep array as an explicit repaint token.
   const rendered = useMemo(
+    // eslint-disable-next-line react/refs -- doneRef is a stable Set read-through gated by progressTick, not a value needed for this render
     () => list.reduce((n, e) => n + (doneRef.current.has(e.card.id) ? 1 : 0), 0),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- progressTick is the invalidation token for doneRef
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies -- progressTick is the invalidation token for doneRef
     [list, progressTick],
   );
   const pct = progressPct(rendered, list.length);
@@ -157,6 +158,7 @@ export default function Gallery({ onAccentChange }: GalleryProps) {
   // The card on show can drop out of the list (re-filtered away): close rather
   // than hold a stale id that would pop back open when the card returns.
   useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect -- forgets the id so the lightbox can't silently reopen if the card returns; can't be derived during render
     if (lbId !== null && lbIndex < 0) setLbId(null);
   }, [lbId, lbIndex]);
 

@@ -205,8 +205,10 @@ export function MobileAurora({ accent, onFail, ref }: MobileAuroraProps) {
   // The tint target lives in a ref so an accent change never restarts the GL
   // setup effect — the render loop eases toward it, like the desktop aurora.
   const tint = useRef<[number, number, number]>(hexToRgb('#3987e5'));
-  const target = useRef(tint.current);
-  target.current = hexToRgb(accent).map((v) => v * TINT_SCALE) as [number, number, number];
+  const target = useRef<[number, number, number]>(hexToRgb('#3987e5'));
+  useEffect(() => {
+    target.current = hexToRgb(accent).map((v) => v * TINT_SCALE) as [number, number, number];
+  }, [accent]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
